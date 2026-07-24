@@ -1,0 +1,36 @@
+version: '3'
+
+tasks:
+  default:
+    desc: "Show all available tasks"
+    cmds:
+      - task --list
+
+  build:
+    desc: "Build C# project (dotnet build)"
+    cmds:
+      - dotnet build ShippingGame/ShippingGame.csproj
+
+  run:
+    desc: "Run ShippingGame (dotnet run)"
+    cmds:
+      - dotnet run --project ShippingGame/ShippingGame.csproj
+
+  pr:
+    desc: "Create GitHub Pull Request using a pr_stories/*.md file as body"
+    vars:
+      STORY: '{{.STORY}}'
+      TITLE: '{{.TITLE | default "PR #1: Port & Geometry system foundation and implementation plan"}}'
+      BRANCH: '{{.BRANCH | default "main"}}'
+    cmds:
+      - |
+        STORY_FILE="{{.STORY}}"
+        if [ -z "$STORY_FILE" ]; then
+          STORY_FILE=$(ls -t pr_stories/*.md 2>/dev/null | head -n 1)
+        fi
+        if [ -z "$STORY_FILE" ] || [ ! -f "$STORY_FILE" ]; then
+          echo "Error: No PR story file found in pr_stories/!"
+          exit 1
+        fi
+        echo "Creating Pull Request using story file: $STORY_FILE..."
+        gh pr create --title "{{.TITLE}}" --body-file "$STORY_FILE" --base "{{.BRANCH}}"
